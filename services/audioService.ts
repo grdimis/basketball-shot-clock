@@ -11,13 +11,27 @@ class AudioService {
       this.gainNode.gain.value = 1.0;
       this.gainNode.connect(this.audioContext.destination);
     }
+  }
+
+  // Call this on the very first touch of the app to unlock Android Audio
+  public async resumeContext() {
+    this.init();
     if (this.audioContext?.state === 'suspended') {
-      this.audioContext.resume();
+      try {
+        await this.audioContext.resume();
+      } catch (e) {
+        console.error("Audio resume failed", e);
+      }
     }
   }
 
   public playBeep() {
     this.init();
+    // Ensure we try to resume if it suspended in background
+    if (this.audioContext?.state === 'suspended') {
+      this.audioContext.resume();
+    }
+
     if (!this.audioContext || !this.gainNode) return;
 
     const oscillator = this.audioContext.createOscillator();
@@ -54,6 +68,11 @@ class AudioService {
 
   public playHorn(presetIndex: number = 0) {
     this.init();
+     // Ensure we try to resume if it suspended in background
+     if (this.audioContext?.state === 'suspended') {
+      this.audioContext.resume();
+    }
+    
     if (!this.audioContext || !this.gainNode) return;
 
     const t = this.audioContext.currentTime;
@@ -101,6 +120,7 @@ class AudioService {
   }
 
   public vibrate() {
+    // Navigator vibrate often requires user interaction first on some Android versions
     if (navigator.vibrate) {
       navigator.vibrate(500); 
     }

@@ -23,6 +23,24 @@ export default function App() {
   const rafRef = useRef<number | null>(null);
   const lastBeepSecond = useRef<number>(-1);
 
+  // Initialize Audio Context on first interaction
+  useEffect(() => {
+    const unlockAudio = () => {
+      audioService.resumeContext();
+      // Remove listener after first successful touch
+      window.removeEventListener('touchstart', unlockAudio);
+      window.removeEventListener('click', unlockAudio);
+    };
+
+    window.addEventListener('touchstart', unlockAudio, { passive: true });
+    window.addEventListener('click', unlockAudio);
+
+    return () => {
+      window.removeEventListener('touchstart', unlockAudio);
+      window.removeEventListener('click', unlockAudio);
+    };
+  }, []);
+
   // Play beep/buzzer logic
   const handleTick = useCallback((currentRemaining: number) => {
     const seconds = Math.ceil(currentRemaining / 1000);
@@ -146,7 +164,15 @@ export default function App() {
   }, []);
 
   return (
-    <div className="h-[100dvh] bg-black flex flex-col overflow-hidden relative touch-none">
+    <div 
+      className="h-[100dvh] bg-black flex flex-col overflow-hidden relative touch-none"
+      style={{
+        paddingTop: 'env(safe-area-inset-top)',
+        paddingBottom: 'env(safe-area-inset-bottom)',
+        paddingLeft: 'env(safe-area-inset-left)',
+        paddingRight: 'env(safe-area-inset-right)',
+      }}
+    >
       
       {/* Background decoration */}
       <div className="absolute inset-0 bg-gradient-to-b from-gray-900 to-black pointer-events-none"></div>
@@ -155,6 +181,7 @@ export default function App() {
       <button
         onClick={() => setIsSettingsModalOpen(true)}
         className="absolute top-4 left-4 z-50 w-12 h-12 bg-gray-800/80 border border-gray-600 text-gray-300 rounded-full flex items-center justify-center active:bg-gray-700 transition-all shadow-lg backdrop-blur-md"
+        style={{ top: 'calc(1rem + env(safe-area-inset-top))', left: 'calc(1rem + env(safe-area-inset-left))' }}
         aria-label="Settings"
       >
         <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
